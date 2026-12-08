@@ -7,6 +7,7 @@ import org.testcontainers.utility.MountableFile;
 
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -45,6 +46,8 @@ public class DynoxideContainer extends GenericContainer<DynoxideContainer> {
     private static final String SECRET_KEY = "dynoxide";
     private static final String SCHEMA_PATH = "/schema/dynoxide-schema.json";
 
+    private String[] baseCommand;
+    private String[] builtCommand;
     private String dbPath;
     private boolean hasSchema;
 
@@ -73,6 +76,7 @@ public class DynoxideContainer extends GenericContainer<DynoxideContainer> {
         dockerImageName.assertCompatibleWith(DEFAULT_IMAGE_NAME);
         withExposedPorts(DYNAMODB_PORT);
         waitingFor(Wait.forHttp("/").forPort(DYNAMODB_PORT).forStatusCode(200));
+        withCommand("serve", "--host", "0.0.0.0", "--port", String.valueOf(DYNAMODB_PORT));
     }
 
     /**
@@ -102,14 +106,20 @@ public class DynoxideContainer extends GenericContainer<DynoxideContainer> {
         return this;
     }
 
+    /**
+     * Adds the flags for {@link #withDbPath(String)} and {@link #withSchema(MountableFile)} to the
+     * command, which is {@code serve --host 0.0.0.0 --port 8000} unless {@code withCommand} replaced
+     * it. A replacement command must still bind to {@code 0.0.0.0} on port 8000.
+     */
     @Override
     protected void configure() {
-        List<String> command = new ArrayList<>();
-        command.add("serve");
-        command.add("--host");
-        command.add("0.0.0.0");
-        command.add("--port");
-        command.add(String.valueOf(DYNAMODB_PORT));
+        // configure() runs on every start. If the command is still the one built last time, build
+        // from the same base again rather than adding the flags a second time.
+        String[] current = getCommandParts();
+        if (builtCommand == null || !Arrays.equals(current, builtCommand)) {
+            baseCommand = current;
+        }
+        List<String> command = new ArrayList<>(Arrays.asList(baseCommand));
         if (dbPath != null) {
             command.add("--db-path");
             command.add(dbPath);
@@ -118,7 +128,8 @@ public class DynoxideContainer extends GenericContainer<DynoxideContainer> {
             command.add("--schema");
             command.add(SCHEMA_PATH);
         }
-        setCommand(command.toArray(new String[0]));
+        builtCommand = command.toArray(new String[0]);
+        setCommand(builtCommand);
     }
 
     /**

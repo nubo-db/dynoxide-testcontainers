@@ -19,6 +19,7 @@ import software.amazon.awssdk.services.dynamodb.model.BillingMode;
 import software.amazon.awssdk.services.dynamodb.model.DynamoDbException;
 import software.amazon.awssdk.services.dynamodb.model.KeySchemaElement;
 import software.amazon.awssdk.services.dynamodb.model.KeyType;
+import software.amazon.awssdk.services.dynamodb.model.ResourceNotFoundException;
 import software.amazon.awssdk.services.dynamodb.model.ScalarAttributeType;
 
 import java.time.Duration;
@@ -95,6 +96,36 @@ class DynoxideContainerTest {
             try (DynamoDbClient client = clientFor(dynoxide)) {
                 assertThat(client.listTables().tableNames()).containsExactly("Preloaded");
                 client.putItem(r -> r.tableName("Preloaded").item(item("p1", "ready")));
+            }
+        }
+    }
+
+    @Test
+    void startingTheSameContainerTwiceDoesNotRepeatTheFlags() {
+        try (DynoxideContainer dynoxide = new DynoxideContainer()
+                .withSchema(MountableFile.forClasspathResource("schema.json"))) {
+            dynoxide.start();
+            dynoxide.stop();
+            dynoxide.start();
+            assertThat(dynoxide.getCommandParts())
+                    .containsExactly("serve", "--host", "0.0.0.0", "--port", "8000",
+                            "--schema", "/schema/dynoxide-schema.json");
+        }
+    }
+
+    @Test
+    void aCustomCommandIsKeptAndTheModuleFlagsAreAddedToIt() {
+        try (DynoxideContainer dynoxide = new DynoxideContainer()
+                .withCommand("serve", "--host", "0.0.0.0", "--port", "8000", "--strict-timing")
+                .withSchema(MountableFile.forClasspathResource("schema.json"))) {
+            dynoxide.start();
+            try (DynamoDbClient client = clientFor(dynoxide)) {
+                assertThat(client.listTables().tableNames()).containsExactly("Preloaded");
+                // With --strict-timing a new table stays CREATING until it is described, and
+                // DynamoDB refuses writes to it meanwhile. Without the flag the put succeeds.
+                createTable(client, "Timed");
+                assertThatThrownBy(() -> client.putItem(r -> r.tableName("Timed").item(item("t1", "early"))))
+                        .isInstanceOf(ResourceNotFoundException.class);
             }
         }
     }

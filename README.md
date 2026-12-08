@@ -1,6 +1,6 @@
 # Dynoxide Testcontainers modules
 
-[Testcontainers](https://testcontainers.com) modules for [Dynoxide](https://dynoxide.dev), a DynamoDB-compatible engine written in Rust. The image is about 5 MB and the server is ready in milliseconds, so a fresh database per test class costs very little.
+[Testcontainers](https://testcontainers.com) modules for [Dynoxide](https://dynoxide.dev), a DynamoDB-compatible engine written in Rust. The image is a download of about 5 MB and the server is ready in milliseconds, so a fresh database per test class costs very little.
 
 Java is the only module so far. Other languages can use a plain container with the recipe in [Dynoxide's Testcontainers guide](https://github.com/nubo-db/dynoxide/blob/main/docs/testcontainers.md), and Node, Python and PHP can start Dynoxide without Docker at all.
 
@@ -38,6 +38,7 @@ The module has no AWS SDK dependency. It hands back an endpoint, a region and a 
 | `new DynoxideContainer("ghcr.io/nubo-db/dynoxide:1.9.0")` | Runs a tag of your choosing |
 | `withSchema(MountableFile)` | Creates tables at startup from `aws dynamodb describe-table` output |
 | `withDbPath("/data/dynoxide.db")` | Keeps data in a SQLite file rather than in memory. Mount a volume at `/data` to keep it after the container goes |
+| `withCommand("serve", "--host", "0.0.0.0", "--port", "8000", "--strict-timing")` | Passes other `serve` flags. Keep the host and port as shown; the schema and database flags are added to whatever command you set |
 | `withReuse(true)` | The usual Testcontainers reuse, if you have it switched on |
 
 An image from a mirror or private registry needs declaring as a substitute, or the constructor refuses it:
@@ -52,7 +53,8 @@ new DynoxideContainer(mirror);
 
 - **Credentials.** Dynoxide refuses a request with no `Authorization` header (`MissingAuthenticationTokenException`) but never checks the signature. A client with no credentials configured hits that error, which is why the module hands you a dummy pair.
 - **No `sharedDb`.** DynamoDB Local splits data by access key and region. Dynoxide doesn't, so every client talking to one container sees the same tables.
-- **Readiness.** The module waits for `GET /` to return 200, which Dynoxide only answers once the engine will serve requests. DynamoDB Local answers 400 there, which is why the existing DynamoDB modules in other languages can't drive this image.
+- **Readiness.** The module waits for `GET /` to return 200, which Dynoxide only answers once the engine will serve requests. DynamoDB Local answers 400 there.
+- **The DynamoDB modules for other languages can't run this image.** Each expects DynamoDB Local: Go starts it with `java -jar DynamoDBLocal.jar`, .NET waits for that 400, and Rust waits for a log line only DynamoDB Local prints.
 
 ## Versioning
 
