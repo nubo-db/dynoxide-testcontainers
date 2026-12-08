@@ -1,11 +1,13 @@
 package dev.dynoxide.testcontainers;
 
+import com.github.dockerjava.api.DockerClient;
 import com.github.dockerjava.api.model.Bind;
 import com.github.dockerjava.api.model.Volume;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.DockerClientFactory;
 import org.testcontainers.utility.DockerImageName;
 import org.testcontainers.utility.MountableFile;
+import org.testcontainers.utility.ResourceReaper;
 import software.amazon.awssdk.auth.credentials.AnonymousCredentialsProvider;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.AwsCredentialsProvider;
@@ -52,8 +54,9 @@ class DynoxideContainerTest {
 
     @Test
     void readyInAboutTheTimeTheBinaryTakesToBoot() {
-        // A healthcheck or log wait swapped in without checking its cost would push this towards
-        // the 30-second healthcheck interval. The bound is loose so a slow runner still passes.
+        // Guards against a slower wait being swapped in, such as a log wait, or a healthcheck wait
+        // on a Docker Engine older than 25.0, which ignores the image's fast start interval and
+        // probes at the 30-second interval. The bound is loose so a slow runner still passes.
         try (DynoxideContainer dynoxide = new DynoxideContainer()) {
             long started = System.nanoTime();
             dynoxide.start();
@@ -65,6 +68,12 @@ class DynoxideContainerTest {
     @Test
     void dbPathOnAVolumeOutlivesTheContainer() {
         String volume = "dynoxide-tc-test-" + UUID.randomUUID();
+        // Labelled for this Testcontainers session, so Ryuk removes the volume even if the JVM
+        // dies before the finally block runs.
+        Map<String, String> labels = new java.util.HashMap<>(DockerClientFactory.DEFAULT_LABELS);
+        labels.putAll(ResourceReaper.instance().getLabels());
+        DockerClient docker = DockerClientFactory.instance().client();
+        docker.createVolumeCmd().withName(volume).withLabels(labels).exec();
         try {
             try (DynoxideContainer first = persistentContainer(volume)) {
                 first.start();
@@ -84,7 +93,12 @@ class DynoxideContainerTest {
                 }
             }
         } finally {
-            DockerClientFactory.instance().client().removeVolumeCmd(volume).exec();
+            try {
+                docker.removeVolumeCmd(volume).exec();
+            } catch (RuntimeException e) {
+                // Don't let a failed clean-up hide the test's own failure. Ryuk gets it later.
+                System.err.println("Could not remove test volume " + volume + ": " + e.getMessage());
+            }
         }
     }
 

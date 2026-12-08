@@ -109,7 +109,9 @@ public class DynoxideContainer extends GenericContainer<DynoxideContainer> {
     /**
      * Adds the flags for {@link #withDbPath(String)} and {@link #withSchema(MountableFile)} to the
      * command, which is {@code serve --host 0.0.0.0 --port 8000} unless {@code withCommand} replaced
-     * it. A replacement command must still bind to {@code 0.0.0.0} on port 8000.
+     * it. A replacement command must still bind to {@code 0.0.0.0} on port 8000, and must not pass
+     * {@code --db-path} or {@code --schema} itself, or the flag appears twice and the server refuses
+     * to start.
      */
     @Override
     protected void configure() {

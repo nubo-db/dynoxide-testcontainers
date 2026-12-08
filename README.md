@@ -38,7 +38,7 @@ The module has no AWS SDK dependency. It hands back an endpoint, a region and a 
 | `new DynoxideContainer("ghcr.io/nubo-db/dynoxide:1.9.0")` | Runs a tag of your choosing |
 | `withSchema(MountableFile)` | Creates tables at startup from `aws dynamodb describe-table` output |
 | `withDbPath("/data/dynoxide.db")` | Keeps data in a SQLite file rather than in memory. Mount a volume at `/data` to keep it after the container goes |
-| `withCommand("serve", "--host", "0.0.0.0", "--port", "8000", "--strict-timing")` | Passes other `serve` flags. Keep the host and port as shown; the schema and database flags are added to whatever command you set |
+| `withCommand("serve", "--host", "0.0.0.0", "--port", "8000", "--strict-timing")` | Passes other `serve` flags. Keep the host and port as shown, and leave out `--db-path` and `--schema`: the module adds those itself, and passing them twice stops the server starting |
 | `withReuse(true)` | The usual Testcontainers reuse, if you have it switched on |
 
 An image from a mirror or private registry needs declaring as a substitute, or the constructor refuses it:
@@ -65,6 +65,8 @@ Each module has its own version and its own tag prefix (`java/v0.1.0`). They don
 1. Set the version in `java/pom.xml` in a pull request, and update `DEFAULT_TAG` if the pinned Dynoxide moves.
 2. After it merges, push a `java/vX.Y.Z` tag matching the pom.
 3. The release workflow checks the tag against the pom, runs the tests, signs, and publishes to Maven Central. It runs in the `production-publish` environment, which needs approving.
+
+Publishing can't be undone, and Central publishes an upload even if the workflow times out while waiting for it. Before re-running a failed release, check the deployment in the [Central Portal](https://central.sonatype.com/publishing/deployments): if the version is already published, bump it rather than re-running, and drop a deployment that failed validation by hand.
 
 It needs four secrets on that environment: `MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD` (a Central Portal user token), `MAVEN_GPG_KEY` (an ASCII-armoured private key) and `MAVEN_GPG_PASSPHRASE`.
 
