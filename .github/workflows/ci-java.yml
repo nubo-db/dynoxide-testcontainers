@@ -1,0 +1,46 @@
+name: CI (Java)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "java/**"
+      - ".github/workflows/ci-java.yml"
+  pull_request:
+    paths:
+      - "java/**"
+      - ".github/workflows/ci-java.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-java-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test on JDK ${{ matrix.java }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # The module compiles to Java 8 bytecode. The tests use JUnit 6, which
+        # needs 17, so 17 is the lowest JDK the suite can run on.
+        java: ["17", "21", "25"]
+    defaults:
+      run:
+        working-directory: java
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+      # The tests start the real published image and talk to it with the AWS SDK.
+      - run: ./mvnw -B verify
+      - name: Check the release profile builds sources and javadoc
+        run: ./mvnw -B -P release package -DskipTests -Dgpg.skip

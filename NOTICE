@@ -1,0 +1,10 @@
+Dynoxide Testcontainers modules
+Copyright 2026 Martin Hicks (https://martinhicks.dev)
+
+Licensed under the Apache License, Version 2.0 and the MIT License.
+See LICENSE-APACHE and LICENSE-MIT for details.
+
+DynamoDB and AWS are trademarks of Amazon.com, Inc. or its affiliates.
+Testcontainers is a trademark of its owners. This software is an independent
+project and is not affiliated with, endorsed by, or sponsored by Amazon or by
+the Testcontainers project.

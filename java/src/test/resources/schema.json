@@ -1,0 +1,12 @@
+{
+  "Table": {
+    "TableName": "Preloaded",
+    "AttributeDefinitions": [
+      { "AttributeName": "pk", "AttributeType": "S" }
+    ],
+    "KeySchema": [
+      { "AttributeName": "pk", "KeyType": "HASH" }
+    ],
+    "BillingModeSummary": { "BillingMode": "PAY_PER_REQUEST" }
+  }
+}
