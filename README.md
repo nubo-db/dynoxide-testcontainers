@@ -10,7 +10,7 @@ Java is the only module so far. Other languages can use a plain container with t
 <dependency>
     <groupId>dev.dynoxide</groupId>
     <artifactId>dynoxide-testcontainers</artifactId>
-    <version>0.1.0</version>
+    <version>1.0.0</version>
     <scope>test</scope>
 </dependency>
 ```
@@ -58,7 +58,7 @@ new DynoxideContainer(mirror);
 
 ## Versioning
 
-Each module has its own version and its own tag prefix (`java/v0.1.0`). They don't follow Dynoxide's version number. A module release pins the Dynoxide tag it was tested against, and a new Dynoxide release gets a module release when the pin moves. Pass your own tag to the constructor to run a newer or older Dynoxide.
+Each module has its own version and its own tag prefix (`java/v1.0.0`). They don't follow Dynoxide's version number. A module release pins the Dynoxide tag it was tested against, and a new Dynoxide release gets a module release when the pin moves. Pass your own tag to the constructor to run a newer or older Dynoxide.
 
 ## Releasing the Java module
 
