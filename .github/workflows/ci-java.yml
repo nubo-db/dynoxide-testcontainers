@@ -27,9 +27,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The module compiles to Java 8 bytecode. The tests use JUnit 6, which
-        # needs 17, so 17 is the lowest JDK the suite can run on.
-        java: ["17", "21", "25"]
+        # The module supports Java 8, as Testcontainers does, so the suite runs
+        # on 8 as well as on the current LTS releases.
+        java: ["8", "11", "17", "21", "25"]
     defaults:
       run:
         working-directory: java

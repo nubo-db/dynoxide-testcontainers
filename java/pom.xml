@@ -6,7 +6,7 @@
 
     <groupId>dev.dynoxide</groupId>
     <artifactId>dynoxide-testcontainers</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>1.0.0</version>
     <packaging>jar</packaging>
 
     <name>Dynoxide Testcontainers module</name>
@@ -40,14 +40,18 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <!-- Testcontainers itself targets Java 8, so the module does too. -->
-        <maven.compiler.release>8</maven.compiler.release>
-        <!-- JUnit 6 needs Java 17. It is test scope only, so users are unaffected. -->
-        <maven.compiler.testRelease>17</maven.compiler.testRelease>
+        <!--
+            Testcontainers itself supports Java 8, so the module and its tests do too, and CI
+            runs the tests on JDK 8. A JDK 8 compiler has no release flag, so source and target
+            are set here and the jdk9-plus profile switches to release on newer compilers.
+        -->
+        <maven.compiler.source>1.8</maven.compiler.source>
+        <maven.compiler.target>1.8</maven.compiler.target>
 
         <testcontainers.version>2.0.5</testcontainers.version>
         <awssdk.version>2.60.1</awssdk.version>
-        <junit.version>6.1.3</junit.version>
+        <!-- JUnit 6 needs Java 17, so the tests stay on JUnit 5 to run on Java 8. -->
+        <junit.version>5.14.5</junit.version>
         <assertj.version>3.27.7</assertj.version>
         <!-- Matches the slf4j-api 1.7 line Testcontainers depends on. -->
         <slf4j.version>1.7.36</slf4j.version>
@@ -114,6 +118,16 @@
     </build>
 
     <profiles>
+        <!-- On JDK 9 and later, release=8 also checks that only Java 8 APIs are used. -->
+        <profile>
+            <id>jdk9-plus</id>
+            <activation>
+                <jdk>[9,)</jdk>
+            </activation>
+            <properties>
+                <maven.compiler.release>8</maven.compiler.release>
+            </properties>
+        </profile>
         <!--
             Everything Maven Central needs: sources, javadoc, signatures, and the upload.
             The release workflow runs `deploy -P release`. Signing reads the key from
