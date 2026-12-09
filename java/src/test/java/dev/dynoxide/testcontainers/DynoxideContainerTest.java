@@ -153,7 +153,7 @@ class DynoxideContainerTest {
 
     @Test
     void aDeclaredSubstituteIsAccepted() {
-        DockerImageName mirror = DockerImageName.parse("registry.example.com/dynoxide:1.9.0")
+        DockerImageName mirror = DockerImageName.parse("registry.example.com/dynoxide:1.9.1")
                 .asCompatibleSubstituteFor("ghcr.io/nubo-db/dynoxide");
         new DynoxideContainer(mirror).close();
     }
