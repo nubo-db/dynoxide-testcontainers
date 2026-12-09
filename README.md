@@ -10,7 +10,7 @@ Java is the only module so far. Other languages can use a plain container with t
 <dependency>
     <groupId>dev.dynoxide</groupId>
     <artifactId>dynoxide-testcontainers</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
     <scope>test</scope>
 </dependency>
 ```
@@ -35,7 +35,7 @@ The module has no AWS SDK dependency. It hands back an endpoint, a region and a 
 | Method | What it does |
 |---|---|
 | `new DynoxideContainer()` | Runs `ghcr.io/nubo-db/dynoxide` at the tag this release was tested against (`DynoxideContainer.DEFAULT_TAG`) |
-| `new DynoxideContainer("ghcr.io/nubo-db/dynoxide:1.9.0")` | Runs a tag of your choosing |
+| `new DynoxideContainer("ghcr.io/nubo-db/dynoxide:1.9.1")` | Runs a tag of your choosing |
 | `withSchema(MountableFile)` | Creates tables at startup from `aws dynamodb describe-table` output |
 | `withDbPath("/data/dynoxide.db")` | Keeps data in a SQLite file rather than in memory. Mount a volume at `/data` to keep it after the container goes |
 | `withCommand("serve", "--host", "0.0.0.0", "--port", "8000", "--strict-timing")` | Passes other `serve` flags. Keep the host and port as shown, and leave out `--db-path` and `--schema`: the module adds those itself, and passing them twice stops the server starting |
@@ -44,7 +44,7 @@ The module has no AWS SDK dependency. It hands back an endpoint, a region and a 
 An image from a mirror or private registry needs declaring as a substitute, or the constructor refuses it:
 
 ```java
-DockerImageName mirror = DockerImageName.parse("registry.example.com/dynoxide:1.9.0")
+DockerImageName mirror = DockerImageName.parse("registry.example.com/dynoxide:1.9.1")
     .asCompatibleSubstituteFor("ghcr.io/nubo-db/dynoxide");
 new DynoxideContainer(mirror);
 ```

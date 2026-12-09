@@ -36,7 +36,7 @@ public class DynoxideContainer extends GenericContainer<DynoxideContainer> {
             DockerImageName.parse("ghcr.io/nubo-db/dynoxide");
 
     /** The Dynoxide release this version of the module was tested against. */
-    public static final String DEFAULT_TAG = "1.9.0";
+    public static final String DEFAULT_TAG = "1.9.1";
 
     /** The port Dynoxide's DynamoDB API listens on inside the container. */
     public static final int DYNAMODB_PORT = 8000;
@@ -57,7 +57,7 @@ public class DynoxideContainer extends GenericContainer<DynoxideContainer> {
     }
 
     /**
-     * Runs the given image, such as {@code "ghcr.io/nubo-db/dynoxide:1.9.0"}.
+     * Runs the given image, such as {@code "ghcr.io/nubo-db/dynoxide:1.9.1"}.
      *
      * @param dockerImageName a Dynoxide image
      */
@@ -67,7 +67,7 @@ public class DynoxideContainer extends GenericContainer<DynoxideContainer> {
 
     /**
      * Runs the given image. An image from a mirror or private registry must be declared with
-     * {@code DockerImageName.parse("my.registry/dynoxide:1.9.0").asCompatibleSubstituteFor("ghcr.io/nubo-db/dynoxide")}.
+     * {@code DockerImageName.parse("my.registry/dynoxide:1.9.1").asCompatibleSubstituteFor("ghcr.io/nubo-db/dynoxide")}.
      *
      * @param dockerImageName a Dynoxide image
      */
